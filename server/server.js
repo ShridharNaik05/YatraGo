@@ -2,6 +2,7 @@ import dns from "node:dns";
 
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
+import userRoutes from "./routes/userRoutes.js";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -20,6 +21,7 @@ app.use(cors({
 }));
 
 app.use(express.json());
+app.use("/api/users", userRoutes);
 
 app.get("/", (req, res) => {
   res.json({
