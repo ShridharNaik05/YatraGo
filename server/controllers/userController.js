@@ -1,7 +1,11 @@
 
 import User from "../models/User.js";
+import jwt from "jsonwebtoken";
 
-// Register a new customer
+// ==========================================
+// REGISTER A NEW CUSTOMER
+// ==========================================
+
 export const registerUser = async (req, res) => {
   try {
     const { name, email, phone, password } = req.body;
@@ -14,9 +18,12 @@ export const registerUser = async (req, res) => {
       });
     }
 
+    // Check email format
+    const normalizedEmail = email.toLowerCase().trim();
+
     // Check whether email already exists
     const existingUser = await User.findOne({
-      email: email.toLowerCase().trim(),
+      email: normalizedEmail,
     });
 
     if (existingUser) {
@@ -29,7 +36,7 @@ export const registerUser = async (req, res) => {
     // Create new user
     const newUser = await User.create({
       name,
-      email,
+      email: normalizedEmail,
       phone,
       password,
       role: "customer",
@@ -51,9 +58,100 @@ export const registerUser = async (req, res) => {
   } catch (error) {
     console.error("Registration Error:", error);
 
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "Email is already registered",
+      });
+    }
+
     res.status(500).json({
       success: false,
       message: "Server error during registration",
+    });
+  }
+};
+
+
+// ==========================================
+// LOGIN AN EXISTING CUSTOMER
+// ==========================================
+
+export const loginUser = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    // Check required fields
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and password are required",
+      });
+    }
+
+    // Find user and include password
+    const user = await User.findOne({
+      email: email.toLowerCase().trim(),
+    }).select("+password");
+
+    // Check whether user exists
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
+    }
+
+    // Check account status
+    if (!user.isActive) {
+      return res.status(403).json({
+        success: false,
+        message: "Your account is inactive",
+      });
+    }
+
+    // Compare entered password with stored hash
+    const isPasswordCorrect = await user.comparePassword(password);
+
+    if (!isPasswordCorrect) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
+    }
+
+    // Generate JWT token
+    const token = jwt.sign(
+      {
+        id: user._id,
+        role: user.role,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: process.env.JWT_EXPIRES_IN || "1d",
+      }
+    );
+
+    // Send successful response
+    res.status(200).json({
+      success: true,
+      message: "Login successful",
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+      },
+    });
+
+  } catch (error) {
+    console.error("Login Error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Server error during login",
     });
   }
 };
