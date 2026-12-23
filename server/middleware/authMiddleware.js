@@ -1,6 +1,6 @@
 
 import jwt from "jsonwebtoken";
-import User from "../models/User.js";
+import User from "../models/user.js";
 
 // Verify user authentication
 export const protect = async (req, res, next) => {
@@ -39,7 +39,6 @@ export const protect = async (req, res, next) => {
     // Attach user details to request
     req.user = user;
 
-    // Continue to next middleware or route
     next();
 
   } catch (error) {
@@ -50,4 +49,18 @@ export const protect = async (req, res, next) => {
       message: "Invalid or expired token",
     });
   }
+};
+
+// Check user role permissions
+export const authorizeRoles = (...roles) => {
+  return (req, res, next) => {
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: "You do not have permission to access this resource",
+      });
+    }
+
+    next();
+  };
 };
