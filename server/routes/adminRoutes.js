@@ -1,10 +1,19 @@
 
 import express from "express";
-import { protect, authorizeRoles } from "../middleware/authMiddleware.js";
+
+import {
+  protect,
+  authorizeRoles,
+} from "../middleware/authMiddleware.js";
+
+import {
+  getAllUsers,
+  getUserById,
+} from "../controllers/userController.js";
 
 const router = express.Router();
 
-// Admin-only route
+// Admin dashboard
 router.get(
   "/dashboard",
   protect,
@@ -21,6 +30,22 @@ router.get(
       },
     });
   }
+);
+
+// Get all users (Admin only)
+router.get(
+  "/users",
+  protect,
+  authorizeRoles("admin"),
+  getAllUsers
+);
+
+// Get single user (Admin only)
+router.get(
+  "/users/:id",
+  protect,
+  authorizeRoles("admin"),
+  getUserById
 );
 
 export default router;
