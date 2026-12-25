@@ -9,6 +9,7 @@ import {
 import {
   getAllUsers,
   getUserById,
+  updateUserRole,
 } from "../controllers/userController.js";
 
 const router = express.Router();
@@ -46,6 +47,14 @@ router.get(
   protect,
   authorizeRoles("admin"),
   getUserById
+);
+
+// Update user role (Admin only)
+router.patch(
+  "/users/:id/role",
+  protect,
+  authorizeRoles("admin"),
+  updateUserRole
 );
 
 export default router;
