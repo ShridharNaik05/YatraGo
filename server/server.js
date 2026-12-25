@@ -4,6 +4,7 @@ dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 import adminRoutes from "./routes/adminRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import packageRoutes from "./routes/packageRoutes.js";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -24,6 +25,7 @@ app.use(cors({
 app.use(express.json());
 app.use("/api/users", userRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/packages", packageRoutes);
 
 app.get("/", (req, res) => {
   res.json({
