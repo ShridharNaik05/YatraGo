@@ -7,6 +7,7 @@ import userRoutes from "./routes/userRoutes.js";
 import packageRoutes from "./routes/packageRoutes.js";
 import enquiryRoutes from "./routes/enquiryRoutes.js";
 import quotationRoutes from "./routes/quotationRoutes.js";
+import bookingRoutes from "./routes/bookingRoutes.js";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -30,6 +31,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/packages", packageRoutes);
 app.use("/api/enquiries", enquiryRoutes);
 app.use("/api/quotations", quotationRoutes);
+app.use("/api/bookings", bookingRoutes);
 
 app.get("/", (req, res) => {
   res.json({
