@@ -36,8 +36,8 @@ const enquirySchema = new mongoose.Schema(
     },
 
     preferences: {
-      type: String,
-      trim: true,
+      type: [String],
+      default: [],
     },
 
     specialRequests: {

@@ -15,6 +15,12 @@ const bookingSchema = new mongoose.Schema(
       unique: true,
     },
 
+    package: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Package",
+      default: null,
+    },
+
     customer: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
