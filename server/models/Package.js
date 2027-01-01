@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const packageSchema = new mongoose.Schema(
@@ -73,11 +74,29 @@ const packageSchema = new mongoose.Schema(
       },
     ],
 
-    images: [String],
+    // Cloudinary images
+    images: [
+      {
+        url: {
+          type: String,
+          required: true,
+        },
+        publicId: {
+          type: String,
+          required: true,
+        },
+      },
+    ],
 
     category: {
       type: String,
-      enum: ["adventure", "family", "honeymoon", "pilgrimage", "leisure"],
+      enum: [
+        "adventure",
+        "family",
+        "honeymoon",
+        "pilgrimage",
+        "leisure",
+      ],
       default: "leisure",
     },
 
@@ -96,6 +115,7 @@ const packageSchema = new mongoose.Schema(
 );
 
 const Package =
-  mongoose.models.Package || mongoose.model("Package", packageSchema);
+  mongoose.models.Package ||
+  mongoose.model("Package", packageSchema);
 
 export default Package;

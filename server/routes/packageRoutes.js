@@ -5,21 +5,25 @@ import {
   authorizeRoles,
 } from "../middleware/authMiddleware.js";
 
+import upload from "../middleware/uploadMiddleware.js";
+
 import {
   createPackage,
   getAllPackages,
   getPackageById,
   updatePackage,
   deletePackage,
+  deletePackageImage,
 } from "../controllers/packageController.js";
 
 const router = express.Router();
 
-// Create package (Admin / Staff only)
+// Create package with up to 5 images (Admin / Staff)
 router.post(
   "/",
   protect,
   authorizeRoles("admin", "staff"),
+  upload.array("images", 5),
   createPackage
 );
 
@@ -29,15 +33,24 @@ router.get("/", getAllPackages);
 // Get single package by ID (Public)
 router.get("/:id", getPackageById);
 
-// Update package (Admin / Staff only)
+// Delete one package image (Admin / Staff)
+router.delete(
+  "/:id/images/:imageId",
+  protect,
+  authorizeRoles("admin", "staff"),
+  deletePackageImage
+);
+
+// Update package and optionally upload additional images
 router.patch(
   "/:id",
   protect,
   authorizeRoles("admin", "staff"),
+  upload.array("images", 5),
   updatePackage
 );
 
-// Delete package (Admin only)
+// Delete complete package (Admin only)
 router.delete(
   "/:id",
   protect,
